@@ -65,4 +65,21 @@ class PersonApiView(APIView):
     
     
     
+    #--> update a person
+    def put(self, request, pk):
+        person_data = self.get_object(pk)
+        if isinstance(person_data, Response):
+            return person_data
+        
+        serializer_data = PersonSerializer(person_data, data=request.data)
+        if serializer_data.is_valid():
+            serializer_data.save() 
+            
+            return Response({
+                "success" : True,
+                "message" : "person updated",
+                "data" : serializer_data.data
+            }, status=status.HTTP_200_OK)
+    
+    
     
