@@ -8,4 +8,5 @@ urlpatterns = [
     path('detail/', list_student),
     path('detail/<int:id>/', student_details),
     path('update/<int:id>/', update_student),
+    path('delete/<int:id>/', delete_student),
 ]

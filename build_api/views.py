@@ -48,7 +48,7 @@ def list_student(request):
 def student_details(request, id):
     try:
         details = StudentModel.objects.get(id = id)
-    except:
+    except StudentModel.DoesNotExist:
         return Response({
             "success" : False,
             "message" : "Student doen't exist",
@@ -63,13 +63,15 @@ def student_details(request, id):
     }, status=status.HTTP_200_OK    )
     
     
+    
+    
 
 #---> Update a specific data from data base used PUT method such as api_View(["PUT"])
 @api_view(["PUT"])
 def update_student(request, id):
     try:
         student_data = StudentModel.objects.get(id = id)
-    except:
+    except StudentModel.DoesNotExist:
         return Response({
             "success" : False,
             "message" : "Student doen't exist"
@@ -92,3 +94,22 @@ def update_student(request, id):
         })
             
     
+    
+    
+#---> Delete a specific data from data base used DELETE method such as api_View(["DELETE"])
+@api_view(["DELETE"])
+def delete_student(request, id):
+    try:
+        student_data = StudentModel.objects.get(id = id)
+    except StudentModel.DoesNotExist:
+        return Response({
+            "success" : False,
+            "message" : "Student doen't exist"
+        })
+        
+    student_data.delete()
+    
+    return Response({
+        "success" : True,
+        "message" : "deleted" 
+    }, status=status.HTTP_200_OK)
