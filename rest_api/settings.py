@@ -37,7 +37,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'build_api',
+    
+    #--> myapp
+    'fun_api',
+    'class_api',
+    
+    #--> third party app
     'rest_framework'
 ]
 
