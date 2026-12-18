@@ -7,7 +7,7 @@ from .models import StudentModel
 from .serializers import StudentSerializer
 
 
-#--> Create a new student
+#---> To create data into database use POST method such as api_view([“POST”])
 @api_view(['POST'])
 def create_student(request):
     if request.method == 'POST':
@@ -28,7 +28,7 @@ def create_student(request):
         
         
 
-#--> List all student
+#---> To retrieve data from database use GET method such as api_view([“GET”])
 @api_view(['GET'])
 def list_student(request):
     student_data = StudentModel.objects.all()
@@ -43,3 +43,21 @@ def list_student(request):
     
 
 
+#---> retrive a specific data from data base used GET method such as api_View(["GET"])
+@api_view(["GET"])
+def student_details(request, id):
+    try:
+        details = StudentModel.objects.get(id = id)
+    except:
+        return Response({
+            "success" : False,
+            "message" : "Student doen't exist",
+        }, status=status.HTTP_404_NOT_FOUND)
+        
+    serializer_data = StudentSerializer(details)
+    
+    return Response({
+        "success" : True,
+        "message" : "student get successfully",
+        "data" : serializer_data.data
+    }, status=status.HTTP_200_OK    )

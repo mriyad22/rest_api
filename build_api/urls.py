@@ -5,5 +5,6 @@ from .views import *
 
 urlpatterns = [
     path('create/', create_student),
-    path('all/', list_student),
+    path('detail/', list_student),
+    path('detail/<int:id>/', student_details),
 ]
