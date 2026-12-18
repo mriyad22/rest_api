@@ -7,6 +7,17 @@ from .serializers import PersonSerializer
 
 
 class PersonApiView(APIView):
+    #--> find object
+    def get_object(self, pk):
+        try:
+            return PersonModel.objects.get(pk=pk)
+        except PersonModel.DoesNotExist:
+            return Response({
+                "success" : False,
+                "message" : "Person not found"
+            }, status=status.HTTP_404_NOT_FOUND)
+    
+    
     #--> create a new person
     def post(self, request):
         serializer_data = PersonSerializer(data=request.data)
@@ -28,12 +39,30 @@ class PersonApiView(APIView):
     
     
     #--> retrieve all persons
-    def get(self, request):
-        person_data = PersonModel.objects.all()
-        serializer_data = PersonSerializer(person_data, many=True)
-        
-        return Response({
-            "success" : True,
-            "message" : "Person data retrieved successfully",
-            "data" : serializer_data.data
-        }, status=status.HTTP_200_OK)
+    def get(self, request, pk=None):
+        if not pk:
+            person_data = PersonModel.objects.all()
+            serializer_data = PersonSerializer(person_data, many=True)
+            
+            return Response({
+                "success" : True,
+                "message" : "Person data retrieved successfully",
+                "data" : serializer_data.data
+            }, status=status.HTTP_200_OK)
+            
+        else:
+            person_data = self.get_object(pk)
+            if isinstance(person_data, Response):
+                return person_data
+            
+            serializer_data = PersonSerializer(person_data)
+            
+            return Response({
+                "success" : True,
+                "message" : f"data {pk} retrive successfully",
+                "data" : serializer_data.data
+            }, status=status.HTTP_200_OK)
+    
+    
+    
+    
