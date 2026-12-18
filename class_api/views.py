@@ -82,4 +82,16 @@ class PersonApiView(APIView):
             }, status=status.HTTP_200_OK)
     
     
+    def delete(self, request, pk):
+        person_data = self.get_object(pk)
+        if isinstance(person_data, Response):
+            return person_data
+        
+        person_data.delete()
+        
+        return Response({
+            "success" : True,
+            "message" : "data deleted"
+        }, status=status.HTTP_200_OK)
+    
     
