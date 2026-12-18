@@ -61,3 +61,34 @@ def student_details(request, id):
         "message" : "student get successfully",
         "data" : serializer_data.data
     }, status=status.HTTP_200_OK    )
+    
+    
+
+#---> Update a specific data from data base used PUT method such as api_View(["PUT"])
+@api_view(["PUT"])
+def update_student(request, id):
+    try:
+        student_data = StudentModel.objects.get(id = id)
+    except:
+        return Response({
+            "success" : False,
+            "message" : "Student doen't exist"
+        }, status=status.HTTP_404_NOT_FOUND)
+    
+    if request.method == "PUT":
+        serializer_data = StudentSerializer(student_data, data=request.data)
+        if serializer_data.is_valid():
+            serializer_data.save()
+            
+            return Response({
+                "success" : True,
+                "message" : "student updata",
+                "data" : serializer_data.data
+            }, status=status.HTTP_200_OK)
+            
+        return Response({
+            "success" : False,
+            "message" : serializer_data.errors
+        })
+            
+    
