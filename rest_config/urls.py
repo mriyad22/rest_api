@@ -16,9 +16,19 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from  rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+    TokenVerifyView
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('fun/', include('fun_api.urls')),
     path('class/', include('class_api.urls')),
+    
+    #--> JWT url,
+    path('api/token/', TokenObtainPairView, name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView, name='token_refresh'),
+    path('api/token/verify/', TokenVerifyView, name='token_verify'),
 ]
