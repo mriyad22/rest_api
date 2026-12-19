@@ -56,7 +56,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'rest_api.urls'
+ROOT_URLCONF = 'rest_config.urls'
 
 TEMPLATES = [
     {
@@ -73,7 +73,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'rest_api.wsgi.application'
+WSGI_APPLICATION = 'rest_config.wsgi.application'
 
 
 # Database
