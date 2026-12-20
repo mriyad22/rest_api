@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     #--> myapp
     'fun_api',
     'class_api',
+    'auth_api',
     
     #--> third party app
     'rest_framework'
