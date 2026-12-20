@@ -26,6 +26,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('fun/', include('fun_api.urls')),
     path('class/', include('class_api.urls')),
+    path('api/', include('auth_api.urls')),
     
     #--> JWT url,
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
