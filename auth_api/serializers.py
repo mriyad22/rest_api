@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.contrib.auth import authenticate, get_user_model
 from rest_framework import serializers
 
 #--> Using 'get_user_model()' allows you to retrieve the User model that Django is currently using.
@@ -17,7 +18,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
         ]
         
     def validate_email(self, value):
-        if User.objects.filter(email_iexact=value).exists():
+        if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError("This email is already registered.")
         
         return value
@@ -31,3 +32,49 @@ class RegistrationSerializer(serializers.ModelSerializer):
         )
         
         return user
+    
+    
+
+
+
+
+class LoginSerializer(serializers.Serializer):
+    identifier = serializers.CharField(required=True)
+    password = serializers.CharField(write_only=True, required=True)
+    
+    def validate(self, attrs):
+        identifier = attrs.get('identifier')
+        password = attrs.get('password')
+        
+        #--> chack whether identifier is an email
+        if '@' in identifier:
+            user_obj = User.objects.filter(email__iexact=identifier).first()
+            
+            if user_obj is None:
+                raise serializers.ValidationError("Invalid email or password.")
+            
+            username = user_obj.get_username()
+            
+        else:
+            username = identifier
+            
+        
+        #--> Authenticate user (Here, verify whether the user's password is valid.)
+        user = authenticate(
+            request=self.context.get('request'),
+            username=username,
+            password=password
+        )
+        
+        if user is None:
+            raise serializers.ValidationError("Invalid email or password.")
+        
+        
+        if not user.is_active:
+            raise serializers.ValidationError("This account is inctive.")
+        
+        attrs['user'] = user
+        
+        return attrs
+        
+        
