@@ -44,7 +44,8 @@ INSTALLED_APPS = [
     'auth_api',
     
     #--> third party app
-    'rest_framework'
+    'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
 ]
 
 MIDDLEWARE = [

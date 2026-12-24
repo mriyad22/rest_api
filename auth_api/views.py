@@ -1,5 +1,5 @@
 from rest_framework import generics, status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -8,6 +8,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import *
 
 
+#----> User Registration View
 class RegistrationView(generics.CreateAPIView):
     serializer_class = RegistrationSerializer
     permission_classes = [AllowAny]
@@ -15,7 +16,7 @@ class RegistrationView(generics.CreateAPIView):
     
     
     
-
+#----> User Login View
 class LoginView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -36,4 +37,20 @@ class LoginView(APIView):
         return Response({
             'refresh' : str(refresh),
             'access' : str(access)
+        }, status=status.HTTP_200_OK)
+        
+        
+        
+
+#----> User Logout View
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        serializer_data = LogoutSerializer(data=request.data)
+        serializer_data.is_valid(raise_exception=True)
+        serializer_data.save()
+        
+        return Response({
+            "detail" : "Logout successfull."
         }, status=status.HTTP_200_OK)

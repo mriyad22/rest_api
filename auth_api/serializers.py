@@ -2,11 +2,15 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import authenticate, get_user_model
 from rest_framework import serializers
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
+
+
 
 #--> Using 'get_user_model()' allows you to retrieve the User model that Django is currently using.
 User = get_user_model()
 
-
+#---> User Registration Serializer
 class RegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     class Meta:
@@ -37,7 +41,7 @@ class RegistrationSerializer(serializers.ModelSerializer):
 
 
 
-
+#---> User Login Serializer
 class LoginSerializer(serializers.Serializer):
     identifier = serializers.CharField(required=True)
     password = serializers.CharField(write_only=True, required=True)
@@ -78,3 +82,24 @@ class LoginSerializer(serializers.Serializer):
         return attrs
         
         
+        
+
+
+
+#---> User Logout Serializer
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField(required=True)
+    
+    def validate(self, attrs):
+        try:
+            self.token = RefreshToken(attrs['refresh'])
+        
+        except TokenError:
+            raise serializers.ValidationError({
+                'refresh' : 'Invalid or expired refresh token.'
+            })
+            
+        return attrs
+    
+    def save(self, **kwargs):
+        self.token.blacklist()
