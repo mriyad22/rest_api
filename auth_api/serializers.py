@@ -4,6 +4,7 @@ from django.contrib.auth import authenticate, get_user_model
 from rest_framework import serializers
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.settings import api_settings
 
 
 
@@ -92,7 +93,20 @@ class LogoutSerializer(serializers.Serializer):
     
     def validate(self, attrs):
         try:
+            #--> Step 1: Create Refresh Token object
             self.token = RefreshToken(attrs['refresh'])
+            
+            #--> Step 2: Get authenticated request user
+            request = self.context.get('request')
+            
+            #--> Step 3: Get token owner ID
+            token_user_id = self.token.get(api_settings.USER_ID_CLAIM)
+            
+            #--> Step 4: Check token ownership
+            if str(token_user_id) != str(request.user.pk):
+                raise serializers.ValidationError({
+                    "refresh" : "You cannot blacklist another user token."
+                })
         
         except TokenError:
             raise serializers.ValidationError({

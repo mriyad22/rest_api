@@ -47,7 +47,7 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
     
     def post(self, request):
-        serializer_data = LogoutSerializer(data=request.data)
+        serializer_data = LogoutSerializer(data=request.data, context={'request' : request})
         serializer_data.is_valid(raise_exception=True)
         serializer_data.save()
         
