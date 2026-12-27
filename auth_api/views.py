@@ -54,3 +54,23 @@ class LogoutView(APIView):
         return Response({
             "detail" : "Logout successfull."
         }, status=status.HTTP_200_OK)
+        
+        
+        
+        
+        
+
+
+#----> User password change View
+class PasswordChangeView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def post(self, request):
+        serializer_data = PasswordChangeSerializer(data=request.data, context={'request' : request})
+        serializer_data.is_valid(raise_exception=True)
+        serializer_data.save()
+        
+        return Response({
+            'success' : True,
+            'detail' : 'Password changed successfully.'
+        }, status=status.HTTP_200_OK)

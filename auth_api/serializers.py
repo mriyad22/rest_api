@@ -117,3 +117,50 @@ class LogoutSerializer(serializers.Serializer):
     
     def save(self, **kwargs):
         self.token.blacklist()
+        
+        
+
+        
+
+
+#---> User password change Serializer
+class PasswordChangeSerializer(serializers.Serializer):
+    old_password = serializers.CharField(required=True, write_only=True)
+    new_password = serializers.CharField(required=True, write_only=True, validators=[validate_password])
+    confirm_password = serializers.CharField(required=True, write_only=True)
+    
+    def validate(self, attrs):
+        user = self.context['request'].user
+        
+        old_password = attrs.get('old_password')
+        new_password = attrs.get('new_password')
+        confirm_password = attrs.get('confirm_password')
+        
+        #--> Check old password
+        if not user.check_password(old_password):
+            raise serializers.ValidationError({
+                'confirm_password' : 'Your current password is incorrect.'
+            })
+            
+        
+        #--> Check new password confirmation
+        if new_password != confirm_password:
+            raise serializers.ValidationError({
+                'confirm_password' : 'New passwords do not match.'
+            })
+            
+        #--> Prevent using the same password
+        if user.check_password(new_password):
+            raise serializers.ValidationError({
+                'new_password' : 'New password must be defferent from the old password.'
+            })
+            
+        return attrs
+    
+    
+    def save(self, **kwargs):
+        user = self.context['request'].user
+        user.set_password(self.validated_data['new_password'])
+        user.save(update_fields=['password'])
+        
+        return user
